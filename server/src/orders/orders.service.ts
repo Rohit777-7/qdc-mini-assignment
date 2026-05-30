@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-export type GarmentStatus = 'received' | 'in_cleaning' | 'ready' | 'delivered';
+export type GarmentStatus =
+  | 'received'
+  | 'in_cleaning'
+  | 'ready'
+  | 'delivered';
 
 export interface Garment {
   id: string;
@@ -11,11 +15,10 @@ export interface Garment {
 export interface Order {
   id: string;
   customerName: string;
-  createdAt: string; // ISO string
+  createdAt: string;
   garments: Garment[];
 }
 
-// In-memory mock data to simulate a POS-like workflow
 const ORDERS: Order[] = [
   {
     id: 'ORD-1001',
@@ -46,5 +49,16 @@ export class OrdersService {
     return ORDERS.find((o) => o.id === id);
   }
 
-  // NOTE: You will add more methods here in the implementation tasks.
+  getGarmentStatusSummary(): { [status: string]: number } {
+    const summary: { [status: string]: number } = {};
+
+    ORDERS.forEach((order) => {
+      order.garments.forEach((garment) => {
+        summary[garment.status] =
+          (summary[garment.status] || 0) + 1;
+      });
+    });
+
+    return summary;
+  }
 }
